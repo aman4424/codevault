@@ -14,7 +14,7 @@ const verifyResourceFields = (resourceDetails) => {
     if (
         !resourceDetails ||
         typeof resourceDetails !== 'object' ||
-        Array.isArray(resourceDetails)
+        Array.isArray(resourceDetails)||Object.keys(resourceDetails).length === 0
     ) {
         throw createError(400, 'Resource details are required.');
     }
@@ -67,7 +67,7 @@ const verifyResourceFields = (resourceDetails) => {
 
 // verify entries
 const verifyEntryFields=(data)=>{
-        const {title,description,content,contentFormat='markdown',kind,tags,isFavorite,attachments,problemDetails,resourceDetails}=data;
+        const {title,description,content,contentFormat='markdown',kind,tags,isFavorite,attachments,problemDetails,resourceDetails,lastVisitedAt}=data;
         const allowedContentFormat=['markdown'];
         const allowedKinds=['problem','note','resource'];
         if(typeof title!=='string'||title.trim().length===0){
@@ -140,6 +140,9 @@ const verifyEntryFields=(data)=>{
         if(kind!=='resource'&&resourceDetails!==undefined&&resourceDetails!==null){
                 throw createError(400,"Resource details are allowed only for resource entries");
         }
+        if(lastVisitedAt!==undefined&&lastVisitedAt!==null){
+                if(isNaN(new Date(lastVisitedAt))) throw createError(400,'last visited date is not valid.')
+        }
 
 }
 
@@ -193,6 +196,7 @@ const verifyProblemFields=(problemDetails)=>{
             throw createError(400, 'Invalid problem URL.');
         }
     }
+        
 
 }
 
@@ -213,7 +217,8 @@ const createEntry=async(entryData)=>{
                 kind,
                 isFavorite=false,
                 problemDetails,
-                resourceDetails
+                resourceDetails,
+                lastVisitedAt=null 
         } = data;
         const notebook =await Notebook.findOne({
                 user:userID,_id:notebookID
@@ -232,13 +237,26 @@ const createEntry=async(entryData)=>{
                 content:normalizedContent,
                 contentFormat:contentFormat,
                 kind:kind,
-                
+                lastVisitedAt:null,
                 isFavorite:isFavorite,
                 problemDetails:kind==='problem'?problemDetails:undefined,
                 resourceDetails: kind === 'resource' ? resourceDetails : undefined
         });
+        const updatedNotebook = await Notebook.findOneAndUpdate({
+                user:userID,
+                _id:notebookID
+        },
+        {
+                $inc: { totalEntries: 1 }
+        },
+        { returnDocument: 'after' }
+        )
+        if (!updatedNotebook) {
+                throw createError(404, 'Notebook does not exist.');
+        }
         return {
                 entry:response,
+                notebook:updatedNotebook,
                 message:"entry created successfully"
         }
 
@@ -271,7 +289,8 @@ const updateEntry=async (entryData)=>{
         'kind',
         'isFavorite',
         'problemDetails',
-        'resourceDetails'
+        'resourceDetails',
+        
         ];
         const unsupportedFields=Object.keys(updates).filter(
                 field=>!allowedFields.includes(field)
@@ -301,6 +320,18 @@ const updateEntry=async (entryData)=>{
         }
         Object.assign(curEntry, updates);
        if(!kindChanged){
+
+                    if (
+                        updates.problemDetails !== undefined &&
+                        (
+                                !updates.problemDetails ||
+                                typeof updates.problemDetails !== 'object' ||
+                                Array.isArray(updates.problemDetails) ||
+                                Object.keys(updates.problemDetails).length === 0
+                        )
+                     ) {
+                        throw createError(400, 'Invalid problem details.');
+                        }
                 
                     if (
                         curEntry.kind === 'problem' &&
@@ -309,6 +340,9 @@ const updateEntry=async (entryData)=>{
                         typeof updates.problemDetails === 'object' &&
                         !Array.isArray(updates.problemDetails)
                     ){
+
+                
+
                         curEntry.problemDetails={
                                                 ...(prevEntry.problemDetails?.toObject?.()||
                                                 prevEntry.problemDetails||
@@ -319,7 +353,17 @@ const updateEntry=async (entryData)=>{
                     } 
 
                 
-                
+                if (
+                updates.resourceDetails !== undefined &&
+                (
+                        !updates.resourceDetails ||
+                        typeof updates.resourceDetails !== 'object' ||
+                        Array.isArray(updates.resourceDetails) ||
+                        Object.keys(updates.resourceDetails).length === 0
+                )
+                ) {
+                throw createError(400, 'Invalid resource details.');
+                }
                     if (
                         curEntry.kind === 'resource' &&
                         updates.resourceDetails !== undefined &&
@@ -327,6 +371,8 @@ const updateEntry=async (entryData)=>{
                         typeof updates.resourceDetails === 'object' &&
                         !Array.isArray(updates.resourceDetails)
                     ){
+
+
                         curEntry.resourceDetails = {
                                                         ...(prevEntry.resourceDetails?.toObject?.() ||
                                                         prevEntry.resourceDetails ||
@@ -348,7 +394,7 @@ const updateEntry=async (entryData)=>{
         prevEntry.contentFormat = curEntry.contentFormat;
         prevEntry.kind = curEntry.kind;
         prevEntry.isFavorite = curEntry.isFavorite;
-
+        prevEntry.lastVisitedAt=curEntry.lastVisitedAt;
         prevEntry.problemDetails =
                 curEntry.kind === 'problem'
                 ? curEntry.problemDetails
@@ -367,6 +413,122 @@ const updateEntry=async (entryData)=>{
                 message: 'Entry updated successfully'
         };
 }
+
+
+const deleteEntry=async(entryData)=>{
+        const {userID,notebookID,entryID}=entryData;
+        const result = await Entry.findOneAndDelete({
+                user: userID,
+                notebook: notebookID,
+                _id: entryID
+        });
+        let updatedNotebook;
+        if(result){
+                updatedNotebook = await Notebook.findOneAndUpdate({
+                        user:userID,
+                        _id:notebookID
+                },{
+                         $inc: { totalEntries: -1 }
+                }, { returnDocument: 'after' });
+        }
+
+        if (!result) {
+                throw createError(404, "Entry not found");
+        }
+        if (!updatedNotebook) {
+                throw createError(404, 'Notebook does not exist.');
+        }
+
+        return{
+                entry:result,
+                notebook:updatedNotebook,
+                message:"Entry deleted successfully"
+        }
+
+}
+
+const getEntries= async (entryData)=>{
+        const {
+        userID,
+        notebookID,
+        search="",
+        sortBy="",
+        order="desc",
+        page="",
+        limit="",
+        kind=""}=entryData;
+        // filter
+        const filter={user:userID,notebook:notebookID};
+        if(search.trim()){
+                const escapedSearch=search.trim().replace(/[.*+?^${}()|[\]\\]/g,
+                '\\$&');
+                filter.title={
+                        $regex:escapedSearch,
+                        $options:"i"
+                };
+
+        }
+        if(kind.trim()){
+                const allowedKinds=['note','resource','problem'];
+                if(allowedKinds.includes(kind)){
+                        filter.kind=kind;
+                }
+        }
+        const allowedSortFields=[
+                'createdAt',
+                'updatedAt',
+                'lastVisitedAt',
+                'title',
+                'isFavorite'
+        ];
+
+        const field=allowedSortFields.includes(sortBy)?sortBy:'lastVisitedAt';
+        const sortOptions={
+            [field]:order==='asc'?1:-1,
+            _id:-1
+        } ;
+        const currentPage = Math.max(1, Number(page) || 1);
+        const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
+        const skip=(currentPage-1)*pageSize;
+        const [entries,total,notebook]=await Promise.all([
+                Entry.find(filter).sort(sortOptions).skip(skip).limit(pageSize),
+                Entry.countDocuments(filter),
+                Notebook.findOne({_id:notebookID,user:userID})
+        ]);
+        if(!notebook) {
+                throw createError(404,'Notebook does not exist.');
+        }
+        return {
+                entries,
+                pagination:{
+                        total,
+                        page:currentPage,
+                        limit:pageSize,
+                        totalPages:Math.ceil(total/pageSize)
+                },
+                title:notebook.title
+                
+        }
+        
+}
+
+const getEntry=async(entryData)=>{
+        const {userID,notebookID,entryID}=entryData;
+        const entry = await Entry.findOneAndUpdate(
+    {
+                user: userID,
+                notebook: notebookID,
+                _id: entryID
+        },
+        { $set: { lastVisitedAt: new Date() } },
+        { new: true, runValidators: true }
+        );
+        if(!entry)throw createError(404,'Entry does not exist');
+        return{
+                entry
+        }
+}
+
 
 
 
@@ -390,5 +552,9 @@ const updateEntry=async (entryData)=>{
 
 module.exports={
         createEntry,
-        updateEntry
+        updateEntry,
+        deleteEntry,
+        getEntries,
+        getEntry
+
 }

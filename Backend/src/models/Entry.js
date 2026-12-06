@@ -156,7 +156,11 @@ const EntrySchema=new mongoose.Schema({
     required: function () {
         return this.kind === 'resource';
         }
-    }
+    },
+    lastVisitedAt:{
+            type:Date,
+            default:null
+        },
 
 },
 {

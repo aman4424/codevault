@@ -174,7 +174,8 @@ const updateLastVisited=async (notebookData)=>{
        returnDocument:"after",
        runValidators:true 
     }
-    )
+    );
+    
     return {
         notebook,
         message:"lastVisitedAt updated successfully"

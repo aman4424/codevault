@@ -1,10 +1,10 @@
 const entryServices=require('../services/entryServices');
 const getEntries=async(req,res)=>{
     try {
-        const { search, sortBy, order, page, limit} = req.query;
+        const { search, sortBy, order, page, limit,kind} = req.query;
         
         const response= await entryServices.getEntries({
-            search, sortBy, order, page, limit,
+            search, sortBy, order, page, limit,kind,
             userID:req.user.userId,
             notebookID:req.params.notebookID
         });
