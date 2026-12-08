@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "./styles/theme.css";
 
+input[type="date"] {
+  color-scheme: dark;
+}
+
+.light input[type="date"] {
+  color-scheme: light;
+}
 
 
 /* ===========================

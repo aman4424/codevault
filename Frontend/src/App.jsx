@@ -12,6 +12,7 @@ import AppLayout from './layouts/AppLayout'
 import NoteBookPage from './pages/NoteBookPage'
 import Settings from './pages/Settings'
 import Analytics from './pages/Analytics'
+import EntryPage from './pages/EntryPage'
 const App = () => {
   return (
     <Routes>
@@ -39,7 +40,16 @@ const App = () => {
         <PrivateRoute>
           <NoteBookPage/>
         </PrivateRoute>
-       }/>
+       }>
+          
+        </Route>
+
+        <Route path='notebooks/:notebookID/entries' element={
+              <PrivateRoute>
+          <EntryPage/>
+        </PrivateRoute>
+          }/>
+        
         <Route path='analytics' element={
         <PrivateRoute>
           <Analytics/>

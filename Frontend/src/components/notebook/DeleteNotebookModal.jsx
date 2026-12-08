@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { deleteNotebook } from "../../services/notebookApi";
 import { Trash } from "lucide-react";
+
 const DeleteNoteBookModal  = ({notebook,setNotebook,setQueryParams}) => {
 
     const [errorMessage, setErrorMessage] = useState("");

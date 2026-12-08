@@ -6,9 +6,9 @@ const Options = ({notebook,setEditingNotebook,setDeletingNotebook}) => {
   const [isClicked, setIsClicked] = useState(false);
     
   return (
-    <div className="relative">
+    <div className="relative" onClick={(e)=>e.stopPropagation()}>
       <button
-        onClick={() => setIsClicked(prev => !prev)}
+        onClick={(e) =>{e.preventDefault(); setIsClicked(prev => !prev)}}
         className="size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
       >
         <EllipsisVertical />
@@ -24,7 +24,8 @@ const Options = ({notebook,setEditingNotebook,setDeletingNotebook}) => {
         ">
           <li
             className="px-3 py-2 cursor-pointer hover:bg-primary"
-            onClick={() =>{
+            onClick={(e) =>{
+                
                 setEditingNotebook(notebook);
                 setIsClicked(false);
             }}

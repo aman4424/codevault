@@ -514,8 +514,9 @@ const getEntries= async (entryData)=>{
 
 const getEntry=async(entryData)=>{
         const {userID,notebookID,entryID}=entryData;
+        
         const entry = await Entry.findOneAndUpdate(
-    {
+        {
                 user: userID,
                 notebook: notebookID,
                 _id: entryID
@@ -530,7 +531,28 @@ const getEntry=async(entryData)=>{
 }
 
 
+const updateFavorite=async (entryData)=>{
+        const {isFavorite,notebookID,entryID,userID}=entryData;
+        if(typeof isFavorite!=='boolean') throw createError(404,"Favorite value is not valid")
 
+        const response=await Entry.findOneAndUpdate({
+                user:userID,
+                notebook:notebookID,
+                _id:entryID
+        },
+
+        {$set:{
+                isFavorite:isFavorite
+        }},
+        {returnDocument:"after",
+         runValidators:true
+        }
+)
+ if(!response)throw createError(404,'Failed to update favorite.')
+        return {
+                entry:response
+        }
+}
 
 
 
@@ -555,6 +577,7 @@ module.exports={
         updateEntry,
         deleteEntry,
         getEntries,
-        getEntry
+        getEntry,
+        updateFavorite
 
 }

@@ -65,6 +65,21 @@ const deleteEntry=async(req,res)=>{
     }
 }
 
+ const updateFavorite=async (req,res)=>{
+    try {
+        const response=await entryServices.updateFavorite({
+            userID:req.user.userId,
+            notebookID:req.params.notebookID,
+            entryID:req.params.entryID,
+            isFavorite:req.body.isFavorite
+        });
+        return res.status(200).json(response)
+    } catch (error) {
+        return res.status(error.status||500).json({message:error.message||'Internal Server Error'})
+    }
+ }
+
+
 module.exports={
-    getEntries,getEntry,createEntry,updateEntry,deleteEntry
+    getEntries,getEntry,createEntry,updateEntry,deleteEntry,updateFavorite
 }

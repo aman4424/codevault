@@ -1,8 +1,17 @@
 import logo from "../../assets/notebook.svg";
 import Options from "./Options";
+import { useNavigate } from "react-router-dom";
 const NotebookCard = ({title,description,createdAt,lastVisitedAt,totalEntries,_id,setEditingNotebook,setDeletingNotebook}) => {
+    const navigate=useNavigate();
+  const handleClick=()=>{
+        
+        navigate(`${_id}/entries`,)
+  }
   return (
-    <div className='h-60 relative rounded-2xl w-auto max-sm:w-full max-sm: bg-card shadow  flex flex-col gap-5 p-2 border border-muted hover:scale-101 hover:cursor-pointer hover:border-primary hover:shadow-primary active:scale-101 active:cursor-pointer active:border-primary active:shadow-primary ' id={_id}>
+
+    <div 
+        onClick={handleClick}
+        className='h-60 relative rounded-2xl w-auto max-sm:w-full max-sm: bg-card shadow  flex flex-col gap-5 p-2 border border-muted hover:scale-101 hover:cursor-pointer hover:border-primary hover:shadow-primary active:scale-101 active:cursor-pointer active:border-primary active:shadow-primary ' id={_id}>
         {/* options */}
         <div className="absolute right-1 top-1 hover:bg-white/50 rounded-full  ">
             <Options notebook={{title,description,createdAt,lastVisitedAt,totalEntries,_id}} setEditingNotebook={setEditingNotebook} setDeletingNotebook={setDeletingNotebook}/>

@@ -22,6 +22,14 @@ const NoteBookPage = () => {
   const [editingNotebook, setEditingNotebook] = useState(null);
   const [deletingNotebook, setDeletingNotebook] = useState(null);
   const [totalPages, setTotalPages] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    const refreshNotebooks = () => setRefreshKey((key) => key + 1);
+    window.addEventListener("focus", refreshNotebooks);
+
+    return () => window.removeEventListener("focus", refreshNotebooks);
+  }, []);
 
   useEffect(() => {
     let isCurrentRequest = true;
@@ -53,7 +61,7 @@ const NoteBookPage = () => {
     return () => {
       isCurrentRequest = false;
     };
-  }, [queryParams])
+  }, [queryParams, refreshKey])
   
 
   return (

@@ -7,5 +7,5 @@ router.get('/:entryID',entryController.getEntry);
 router.post('/',entryController.createEntry);
 router.patch('/:entryID',entryController.updateEntry);
 router.delete('/:entryID',entryController.deleteEntry);
-
+router.patch('/:entryID/updateFavorite',entryController.updateFavorite)
 module.exports=router;
