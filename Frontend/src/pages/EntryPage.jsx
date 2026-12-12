@@ -10,6 +10,7 @@ import { Notebook } from "lucide-react";
 import CreateEntryButton from "../components/entry/CreateEntryButton";
 import CreateEntryModal from "../components/entry/CreateEntryModal";
 import DeleteEntryModal from "../components/entry/DeleteEntryModal";
+import UpdateEntryModal from "../components/entry/UpdateEntryModal";
 const EntryPage=()=>{
   const [showOverLay, setShowOverLay] = useState(false);
   const [totalPages, setTotalPages] = useState(null)
@@ -59,7 +60,10 @@ const EntryPage=()=>{
   // state to store the object of entry to be deleted
   const [entryToBeDeleted, setEntryToBeDeleted] = useState({})
   const [showDeleteEntryModal , setShowDeleteEntryModal ] = useState(false)
-
+ 
+  // update entry states
+  const [entryToBeUpdated, setEntryToBeUpdated] = useState({})
+  const [showUpdateEntryModal , setShowUpdateEntryModal ] = useState(false)
 
  
   
@@ -77,6 +81,14 @@ const EntryPage=()=>{
         entry={entryToBeDeleted} 
         setShow={setShowDeleteEntryModal}
         setEntryToBeDeleted={setEntryToBeDeleted}
+        setEntryQueryParams={setEntryQueryParams}
+        />
+      }
+      {
+        showUpdateEntryModal&&<UpdateEntryModal 
+        entry={entryToBeUpdated} 
+        setShow={setShowUpdateEntryModal}
+        setEntryToBeUpdated={setEntryToBeUpdated}
         setEntryQueryParams={setEntryQueryParams}
         />
       }
@@ -113,7 +125,7 @@ const EntryPage=()=>{
       ">
         {
           entries.map(entry=>
-            <EntryCard kind={entry.kind} setEntryToBeDeleted={setEntryToBeDeleted}setDelete={setShowDeleteEntryModal} isFavorite={entry.isFavorite} notebookID={notebookID} title={entry.title} description={entry.description} lastVisitedAt={entry.lastVisitedAt} _id={entry._id} key={entry._id}/>
+            <EntryCard page={entryQueryParams.page} kind={entry.kind} setEntryToBeDeleted={setEntryToBeDeleted}setDelete={setShowDeleteEntryModal} isFavorite={entry.isFavorite} notebookID={notebookID} title={entry.title} description={entry.description} lastVisitedAt={entry.lastVisitedAt} _id={entry._id} key={entry._id} entry={entry} setEntryToBeUpdated={setEntryToBeUpdated} setShowUpdateEntryModal={setShowUpdateEntryModal}/>
           )
           
         }

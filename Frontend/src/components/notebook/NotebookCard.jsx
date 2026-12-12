@@ -11,40 +11,56 @@ const NotebookCard = ({title,description,createdAt,lastVisitedAt,totalEntries,_i
 
     <div 
         onClick={handleClick}
-        className='h-60 relative rounded-2xl w-auto max-sm:w-full max-sm: bg-card shadow  flex flex-col gap-5 p-2 border border-muted hover:scale-101 hover:cursor-pointer hover:border-primary hover:shadow-primary active:scale-101 active:cursor-pointer active:border-primary active:shadow-primary ' id={_id}>
+        className="group relative flex min-h-48 w-full cursor-pointer flex-col gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary hover:ring-1 hover:ring-primary"
+        id={_id}
+    >
         {/* options */}
-        <div className="absolute right-1 top-1 hover:bg-white/50 rounded-full  ">
+        <div className="absolute right-2 top-2 rounded-full">
             <Options notebook={{title,description,createdAt,lastVisitedAt,totalEntries,_id}} setEditingNotebook={setEditingNotebook} setDeletingNotebook={setDeletingNotebook}/>
         </div>
 
         {/* logo title and description */}
-        <div className='flex gap-4 w-full'> 
-            <div className='w-1/4 h-25 min-w-25 rounded-2xl bg-muted p-2 '>
-                <img src={logo} alt="Notebook" className='object-contain w-full h-full' />
+        <div className="flex min-w-0 items-start gap-3">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface p-2">
+                <img src={logo} alt="Notebook" className="h-full w-full object-contain" />
             </div>
-            <div className='flex-1 min-w-0 pr-7'>
+            <div className="min-w-0 flex-1 pr-7">
             {/* title */}
-                <h1 className="text-2xl leading-6 line-clamp-3 max-h-18 mb-1 min-h-10 h-auto" title={title}>
+                <h2 className="line-clamp-2 break-words text-base font-semibold leading-6 text-text" title={title}>
                  {title}
-                 </h1>
-                <h2 className='text-muted truncate' title={description}>
+                 </h2>
+                <p className="mt-1 line-clamp-2 min-h-10 break-words text-sm leading-5 text-muted" title={description}>
                     {description}
-                </h2>
+                </p>
             </div>
         </div>
-        {/* date and totol entries */}
-        <div>
-            <h2>Created on :<span className='text-muted'>{new Date(createdAt).toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true
-})}</span></h2>
-            <h2>Last Visited: <span className="text-muted">
-        {lastVisitedAt
-            ? new Date(lastVisitedAt).toLocaleString("en-IN", {
+        {/* date and total entries */}
+        <dl className="mt-auto grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border pt-3 text-xs">
+            <div className="min-w-0">
+                <dt className="mb-1 text-muted">Created</dt>
+                <dd className="truncate text-text" title={new Date(createdAt).toLocaleString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                })}>
+                    {new Date(createdAt).toLocaleString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        hour12: true
+                    })}
+                </dd>
+            </div>
+            <div className="min-w-0">
+                <dt className="mb-1 text-muted">Last visited</dt>
+                <dd className="truncate text-text">
+                    {lastVisitedAt
+                        ? new Date(lastVisitedAt).toLocaleString("en-IN", {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
@@ -53,9 +69,13 @@ const NotebookCard = ({title,description,createdAt,lastVisitedAt,totalEntries,_i
                 hour12: true
             })
             : "Not visited yet"}
-    </span> </h2>
-            <h2>Total Entries: <span className='text-muted'>{totalEntries}</span></h2>
-        </div>
+                </dd>
+            </div>
+            <div className="col-span-2 flex items-center justify-between border-t border-border pt-2">
+                <dt className="text-muted">Entries</dt>
+                <dd className="rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary">{totalEntries}</dd>
+            </div>
+        </dl>
     </div>
   )
 }

@@ -3,6 +3,9 @@ import api from "./api";
 export const getEntries=(id,params)=>{
     return api.get(`/notebooks/${id}/entries`,{params});
 }
+export const getEntry=(notebookID,entryID)=>{
+    return api.get(`/notebooks/${notebookID}/entries/${entryID}`);
+}
 
 export const createEntry=(notebookID,data)=>{
     return api.post(`/notebooks/${notebookID}/entries`,data);

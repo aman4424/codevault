@@ -12,16 +12,17 @@ const DeleteEntryModal = ({setShow,entry,setEntryToBeDeleted,setEntryQueryParams
             setErrorMessage("");
             setIsSubmitting(true);
             try {
-                await deleteEntry(entry.notebookID,entry._id);
+                const notebookID = entry.notebook?._id ?? entry.notebook;
+                await deleteEntry(notebookID,entry._id);
                 setEntryQueryParams((prev)=>({...prev,
                 }))
                 setEntryToBeDeleted(null);
+                setShow(false);
             } catch (error) {
                 console.error("Failed to delete entry.", error);
                 setErrorMessage(error.response?.data?.message || "Failed to delete entry.");
             } finally {
                 setIsSubmitting(false);
-                setShow(false)
             }
         }
   return (
@@ -66,7 +67,7 @@ const DeleteEntryModal = ({setShow,entry,setEntryToBeDeleted,setEntryQueryParams
         <div className="flex justify-end gap-5">
             {errorMessage&&<p role="alert" className="text-red-600">{errorMessage}</p>}
             <button className="text-slate-200 hover:text-white hover:cursor-pointer "
-                onClick={()=>setEntryToBeDeleted(null)} disabled={isSubmitting}
+                onClick={()=>{setEntryToBeDeleted(null); setShow(false);}} disabled={isSubmitting}
             >Cancel</button>
              <button className="bg-red-500 p-2 rounded hover:bg-red-400 hover:cursor-pointer"
              onClick={submit} disabled={isSubmitting}

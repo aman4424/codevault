@@ -4,13 +4,15 @@ import { Clock } from "lucide-react"
 import { Star } from "lucide-react"
 import EntryCardOptions from "./EntryCardOptions"
 import { updateEntry,updateFavorite } from "../../services/entryApi"
-const EntryCard = ({setEntryToBeDeleted,setDelete,isFavorite,notebookID,kind,_id,title,description,lastVisitedAt}) => {
+import { useNavigate } from "react-router-dom"
+const EntryCard = ({page,setEntryToBeUpdated,setShowUpdateEntryModal,entry,setEntryToBeDeleted,setDelete,isFavorite,notebookID,kind,_id,title,description,lastVisitedAt}) => {
   const [fav, setFav] = useState(isFavorite)
   const [isUpdatingFavorite, setIsUpdatingFavorite] = useState(false)
   const [favoriteError, setFavoriteError] = useState("")
 
   const handleFavoriteToggle = async (e) => {
     e.preventDefault()
+    e.stopPropagation()
     if (isUpdatingFavorite) return
 
     const previousFavorite = fav
@@ -33,15 +35,19 @@ const EntryCard = ({setEntryToBeDeleted,setDelete,isFavorite,notebookID,kind,_id
       setIsUpdatingFavorite(false)
     }
   }
-
+ const navigate=useNavigate();
   return (
-    <div className='border border-border rounded py-4 px-4 hover:cursor-pointer  hover:ring hover:ring-primary flex flex-col gap-3 bg-card '>
+    <div className='border border-border rounded py-4 px-4 hover:cursor-pointer  hover:ring hover:ring-primary flex flex-col gap-3 bg-card ' onClick={(e)=>{e.preventDefault();
+                                                                                                                                                            
+                                                                                                                                                            navigate(`/notebooks/${notebookID}/entries/${_id}`);
+                                                                                                                                                            }
+    }>
       {/* top */}
       <div className='flex justify-between'>
         <div className={`${kind=='note'?"bg-blue-500/10 text-blue-500":kind==='problem'?"bg-red-500/10 text-red-500":"bg-green-500/10 text-green-500"} rounded-full px-1 flex items-center text-xs font-medium`}>
           {kind.toUpperCase()}
         </div>
-          <EntryCardOptions setDelete={setDelete} setEntryToBeDeleted={setEntryToBeDeleted} entry={{isFavorite,notebookID,kind,_id,title,description,lastVisitedAt}}/>
+          <EntryCardOptions page={page} setDelete={setDelete} setEntryToBeUpdated={setEntryToBeUpdated} setShowUpdateEntryModal={setShowUpdateEntryModal} setEntryToBeDeleted={setEntryToBeDeleted} entry={entry}/>
       </div>
       {/* middle  */}
       <div>

@@ -2,12 +2,12 @@ import { Plus } from "lucide-react"
 
 const CreateNotebookButton = ({setShow}) => {
   return (
-    <button className="bg-primary rounded-full max-sm:size-6 sm:p-1 sm:pr-2 h-6 flex items-center justify-center hover:cursor-pointer hover:shadow hover:shadow-primary"
+    <button className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       title="New Notebook"
       onClick={()=>{setShow(true)}}
     >
-      <Plus className="" size={18}/>
-      <p className="max-sm:hidden">New Notebook</p>
+      <Plus size={16}/>
+      <span className="max-sm:hidden">New Notebook</span>
     </button>
   )
 }

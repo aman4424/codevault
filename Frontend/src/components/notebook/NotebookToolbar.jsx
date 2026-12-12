@@ -62,26 +62,26 @@ const NotebookToolbar = ({queryParams,setQueryParams}) => {
     }
   return (
     <div>
-        <button className="h-6 flex rounded-2xl bg-card relative py-1 px-2 items-center border hover:cursor-pointer hover:shadow hover:shadow-primary"
+        <button className="relative inline-flex min-h-9 items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 text-sm text-text transition-colors hover:border-primary hover:bg-card"
             onClick={()=>setShowSortingModal(prev=>!prev)}
         >
-        <ListSortDescending className='h-full'/>
-        {name}
+        <ListSortDescending className="size-4 shrink-0 text-muted"/>
+        <span className="max-sm:hidden">{name}</span>
         {
            showSortingModal&&
-            <div className=' w-40 right-1 rounded-xl absolute bg-surface top-5 border-border '>
-                <ul>
-                    <li onClick={()=>{handleChange('Recently visited')}} className='border-b border-border'>Recently visited</li>
+            <div className="absolute right-0 top-full z-30 mt-2 w-44 overflow-hidden rounded-lg border border-border bg-surface shadow-lg">
+                <ul className="py-1">
+                    <li onClick={()=>{handleChange('Recently visited')}} className="cursor-pointer border-b border-border px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary">Recently visited</li>
                     {/* <hr  /> */}
-                    <li onClick={()=>{handleChange('Recently created')}} className='border-b border-border' >Recently created</li>
+                    <li onClick={()=>{handleChange('Recently created')}} className="cursor-pointer border-b border-border px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary" >Recently created</li>
                     {/* <hr /> */}
-                    <li onClick={()=>{handleChange('Recently updated')}} className='border-b border-border'>Recently updated</li>
+                    <li onClick={()=>{handleChange('Recently updated')}} className="cursor-pointer border-b border-border px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary">Recently updated</li>
                     {/* <hr /> */}
-                    <li onClick={()=>{handleChange('Oldest first')}} className='border-b border-border'>Oldest first</li>
+                    <li onClick={()=>{handleChange('Oldest first')}} className="cursor-pointer border-b border-border px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary">Oldest first</li>
                     {/* <hr /> */}
-                    <li onClick={()=>{handleChange('Name: A to Z')}} className='border-b border-border'>Name: A to Z</li>
+                    <li onClick={()=>{handleChange('Name: A to Z')}} className="cursor-pointer border-b border-border px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary">Name: A to Z</li>
                     {/* <hr /> */}
-                    <li onClick={()=>{handleChange('Name: Z to A')}} >Name: Z to A</li>
+                    <li onClick={()=>{handleChange('Name: Z to A')}} className="cursor-pointer px-3 py-2 text-left text-sm text-text hover:bg-primary/10 hover:text-primary">Name: Z to A</li>
                     
                 </ul>
             </div>

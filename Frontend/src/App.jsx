@@ -13,6 +13,7 @@ import NoteBookPage from './pages/NoteBookPage'
 import Settings from './pages/Settings'
 import Analytics from './pages/Analytics'
 import EntryPage from './pages/EntryPage'
+import ShowEntryDetailsPage from './pages/ShowEntryDetailsPage'
 const App = () => {
   return (
     <Routes>
@@ -47,6 +48,11 @@ const App = () => {
         <Route path='notebooks/:notebookID/entries' element={
               <PrivateRoute>
           <EntryPage/>
+        </PrivateRoute>
+          }/>
+        <Route path='notebooks/:notebookID/entries/:entryID' element={
+              <PrivateRoute>
+          <ShowEntryDetailsPage/>
         </PrivateRoute>
           }/>
         

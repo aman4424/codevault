@@ -71,9 +71,12 @@ const NoteBookPage = () => {
         {showCreateNotebookModal&& <CreateNotebookModal setQueryParams={setQueryParams} setShow={setShowCreateNotebookModal}/>}
         {editingNotebook &&<UpdateNoteBookModal notebook={editingNotebook} setNotebook={setEditingNotebook}setQueryParams={setQueryParams} />}
         {deletingNotebook&&<DeleteNoteBookModal notebook={deletingNotebook} setNotebook={setDeletingNotebook} setQueryParams={setQueryParams}/>}
-        <div className="sticky w-full py-2  top-0 left-0 bg-surface z-20 flex justify-between px-2">
-          <h1>Notebooks</h1>
-          <div className="flex gap-2">
+        <div className="sticky left-0 top-0 z-20 flex w-full flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-text sm:text-xl">Notebooks</h1>
+            <p className="text-xs text-muted">Your knowledge workspace</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
             <NotebookToolbar setQueryParams={setQueryParams} queryParams={queryParams}/>
             <CreateNotebookButton   setShow={setShowCreateNotebookModal}/>
           </div>
@@ -86,13 +89,7 @@ const NoteBookPage = () => {
           <Loading className="h-full" />
         </div>
       )}
-      <div className="
-        grid
-        grid-cols-[repeat(auto-fit,minmax(280px,1fr))]
-        gap-5
-        w-full
-        p-4
-      ">
+      <div className="grid w-full grid-cols-1 gap-4 p-4 sm:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] sm:gap-5">
         {notebooks.map((notebook) => (
           <NotebookCard
             title={notebook.title}
@@ -108,11 +105,13 @@ const NoteBookPage = () => {
         ))}
       </div>
     </div>
-    <Pagination
-  totalPages={totalPages}
-  currentPage={queryParams.page}
-  setQueryParams={setQueryParams}
-/>
+    <div className="px-4 pb-4">
+      <Pagination
+        totalPages={totalPages}
+        currentPage={queryParams.page}
+        setQueryParams={setQueryParams}
+      />
+    </div>
     </div>
   )
 }

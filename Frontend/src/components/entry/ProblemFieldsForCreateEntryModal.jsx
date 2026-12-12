@@ -103,41 +103,47 @@ const ProblemFieldsForCreateEntryModal = ({ formData, setFormData }) => {
     inputMode,
     multiline,
     fullWidth,
-  }) => (
-    <div
-      key={name}
-      className={fullWidth ? "sm:col-span-2" : undefined}
-    >
-      <label
-        className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
-        htmlFor={name}
+  }) => {
+    const value = formData.problemDetails[name] ?? "";
+    const inputValue =
+      type === "date" && value ? String(value).slice(0, 10) : value;
+
+    return (
+      <div
+        key={name}
+        className={fullWidth ? "sm:col-span-2" : undefined}
       >
-        {label}
-      </label>
-      {multiline ? (
-        <textarea
-          id={name}
-          name={name}
-          value={formData.problemDetails[name]}
-          onChange={handleChange}
-          placeholder={placeholder}
-          rows={3}
-          className={`${controlClassName} min-h-[88px] resize-y`}
-        />
-      ) : (
-        <input
-          id={name}
-          name={name}
-          value={formData.problemDetails[name]}
-          onChange={handleChange}
-          type={type}
-          inputMode={inputMode}
-          placeholder={placeholder}
-          className={controlClassName}
-        />
-      )}
-    </div>
-  );
+        <label
+          className="mb-1.5 block text-xs font-semibold tracking-wide text-muted"
+          htmlFor={name}
+        >
+          {label}
+        </label>
+        {multiline ? (
+          <textarea
+            id={name}
+            name={name}
+            value={value}
+            onChange={handleChange}
+            placeholder={placeholder}
+            rows={3}
+            className={`${controlClassName} min-h-[88px] resize-y`}
+          />
+        ) : (
+          <input
+            id={name}
+            name={name}
+            value={inputValue}
+            onChange={handleChange}
+            type={type}
+            inputMode={inputMode}
+            placeholder={placeholder}
+            className={controlClassName}
+          />
+        )}
+      </div>
+    );
+  };
 
   return (
     <section

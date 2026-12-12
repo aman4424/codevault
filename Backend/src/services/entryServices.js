@@ -1,11 +1,89 @@
 const mongoose=require('mongoose');
 const Entry=require('../models/Entry');
 const Notebook=require('../models/Notebook');
+const Tag=require('../models/Tag');
 const createError=(status,message)=>{
         const error=new Error(message);
         error.status=status;
         return error;
 }
+
+const normalizeProblemDetails=(problemDetails)=>{
+        if (!problemDetails || typeof problemDetails !== 'object' || Array.isArray(problemDetails)) {
+                return { normalized: problemDetails, clearedFields: [] };
+        }
+
+        const normalized={...problemDetails};
+        const clearedFields=[];
+
+        if (
+                normalized.rating === null ||
+                normalized.rating === undefined ||
+                (typeof normalized.rating === 'string' && normalized.rating.trim() === '')
+        ) {
+                delete normalized.rating;
+                clearedFields.push('rating');
+        } else if (typeof normalized.rating === 'string') {
+                normalized.rating=Number(normalized.rating);
+        } else if (typeof normalized.rating === 'number' && !Number.isFinite(normalized.rating)) {
+                delete normalized.rating;
+                clearedFields.push('rating');
+        }
+
+        if (
+                normalized.solvedAt === null ||
+                normalized.solvedAt === undefined ||
+                (typeof normalized.solvedAt === 'string' && normalized.solvedAt.trim() === '') ||
+                (typeof normalized.solvedAt === 'number' && !Number.isFinite(normalized.solvedAt))
+        ) {
+                delete normalized.solvedAt;
+                clearedFields.push('solvedAt');
+        }
+
+        return { normalized, clearedFields };
+};
+
+const normalizeAndValidateTags=async(tags,userID)=>{
+        if(!Array.isArray(tags)){
+                throw createError(400,'Tags must be an array.');
+        }
+
+        const tagIDs=tags.map(tag=>{
+                const id=typeof tag==='string'
+                        ? tag
+                        : tag instanceof mongoose.Types.ObjectId
+                                ? tag
+                                : tag&&typeof tag==='object'
+                                        ? tag._id
+                                        : undefined;
+
+                if(
+                        !(typeof id==='string'||id instanceof mongoose.Types.ObjectId)||
+                        !mongoose.isValidObjectId(id)
+                ){
+                        throw createError(400,'Invalid tag.');
+                }
+
+                return id.toString();
+        });
+        const uniqueTagIDs=[...new Set(tagIDs)];
+
+        if(uniqueTagIDs.length===0){
+                return uniqueTagIDs;
+        }
+
+        const ownedTags=await Tag.find({
+                _id:{$in:uniqueTagIDs},
+                user:userID
+        }).select('_id').lean();
+
+        if(ownedTags.length!==uniqueTagIDs.length){
+                throw createError(400,'One or more tags are invalid or unavailable.');
+        }
+
+        return uniqueTagIDs;
+};
+
 
 // conditional checking :kind===resource
 
@@ -107,12 +185,9 @@ const verifyEntryFields=(data)=>{
                 error.status=400;
                 throw error;
         }
-        if (
-                tags !== undefined &&
-                (!Array.isArray(tags) || tags.length > 0)
-                ) {
-                throw createError(400, 'Tags are not supported yet.');
-                }
+        if(tags!==undefined&&!Array.isArray(tags)){
+                throw createError(400,'Tags must be an array.');
+        }
 
                 if (
                 attachments !== undefined &&
@@ -124,7 +199,9 @@ const verifyEntryFields=(data)=>{
                 throw createError(400,'Invalid favorite value');
         } 
         if(kind==='problem'){
-                verifyProblemFields(problemDetails);
+                const {normalized}=normalizeProblemDetails(problemDetails);
+                verifyProblemFields(normalized);
+                data.problemDetails=normalized;
         }
 
         if(kind!=='problem'&&problemDetails !== undefined && problemDetails !== null) {
@@ -152,8 +229,7 @@ const verifyProblemFields=(problemDetails)=>{
        if (
         !problemDetails ||
         Array.isArray(problemDetails) ||
-        typeof problemDetails !== 'object' ||
-        Object.keys(problemDetails).length === 0
+        typeof problemDetails !== 'object'
         ) {
         throw createError(400, 'Problem details are required');
         }
@@ -218,6 +294,7 @@ const createEntry=async(entryData)=>{
                 isFavorite=false,
                 problemDetails,
                 resourceDetails,
+                tags=[],
                 lastVisitedAt=null 
         } = data;
         const notebook =await Notebook.findOne({
@@ -227,6 +304,7 @@ const createEntry=async(entryData)=>{
                 throw createError(404,'Notebook does not exist.');
         }
 
+        const normalizedTags=await normalizeAndValidateTags(tags,userID);
         const normalizedDescription = (description ?? "").trim();
         const normalizedContent = (content ?? "").trim();
         const response = await Entry.create({
@@ -237,19 +315,22 @@ const createEntry=async(entryData)=>{
                 content:normalizedContent,
                 contentFormat:contentFormat,
                 kind:kind,
+                tags:normalizedTags,
                 lastVisitedAt:null,
                 isFavorite:isFavorite,
                 problemDetails:kind==='problem'?problemDetails:undefined,
                 resourceDetails: kind === 'resource' ? resourceDetails : undefined
         });
+        await response.populate('tags','name');
+        const count =await Entry.countDocuments({notebook:notebookID,user:userID})
         const updatedNotebook = await Notebook.findOneAndUpdate({
                 user:userID,
                 _id:notebookID
         },
         {
-                $inc: { totalEntries: 1 }
+                $set: { totalEntries: count }
         },
-        { returnDocument: 'after' }
+        { returnDocument:'after',runValidators:true }
         )
         if (!updatedNotebook) {
                 throw createError(404, 'Notebook does not exist.');
@@ -290,7 +371,7 @@ const updateEntry=async (entryData)=>{
         'isFavorite',
         'problemDetails',
         'resourceDetails',
-        
+        'tags'
         ];
         const unsupportedFields=Object.keys(updates).filter(
                 field=>!allowedFields.includes(field)
@@ -298,6 +379,17 @@ const updateEntry=async (entryData)=>{
         if(unsupportedFields.length>0){
                 throw createError(400,`Unsupported update fields: ${unsupportedFields.join(',')}`);
 
+        }
+        let clearedProblemFields=[];
+        if (
+                updates.problemDetails !== undefined &&
+                updates.problemDetails !== null &&
+                typeof updates.problemDetails === 'object' &&
+                !Array.isArray(updates.problemDetails)
+        ) {
+                const normalizedProblemUpdate=normalizeProblemDetails(updates.problemDetails);
+                updates.problemDetails=normalizedProblemUpdate.normalized;
+                clearedProblemFields=normalizedProblemUpdate.clearedFields;
         }
         // find existing entry
         const prevEntry=await Entry.findOne({
@@ -319,30 +411,28 @@ const updateEntry=async (entryData)=>{
                 curEntry.resourceDetails=undefined;
         }
         Object.assign(curEntry, updates);
+        if(updates.tags!==undefined){
+                curEntry.tags=await normalizeAndValidateTags(updates.tags,userID);
+        }
        if(!kindChanged){
 
                     if (
                         updates.problemDetails !== undefined &&
                         (
-                                !updates.problemDetails ||
+                                updates.problemDetails === null ||
                                 typeof updates.problemDetails !== 'object' ||
-                                Array.isArray(updates.problemDetails) ||
-                                Object.keys(updates.problemDetails).length === 0
+                                Array.isArray(updates.problemDetails)
                         )
                      ) {
                         throw createError(400, 'Invalid problem details.');
                         }
-                
+
                     if (
                         curEntry.kind === 'problem' &&
                         updates.problemDetails !== undefined &&
-                        updates.problemDetails !== null &&
                         typeof updates.problemDetails === 'object' &&
                         !Array.isArray(updates.problemDetails)
                     ){
-
-                
-
                         curEntry.problemDetails={
                                                 ...(prevEntry.problemDetails?.toObject?.()||
                                                 prevEntry.problemDetails||
@@ -350,6 +440,9 @@ const updateEntry=async (entryData)=>{
                                                 ),
                                                 ...updates.problemDetails
                                                 }
+                        for(const field of clearedProblemFields){
+                                delete curEntry.problemDetails[field];
+                        }
                     } 
 
                 
@@ -404,9 +497,13 @@ const updateEntry=async (entryData)=>{
                 curEntry.kind === 'resource'
                 ? curEntry.resourceDetails
                 : undefined;
+        if(updates.tags!==undefined){
+                prevEntry.tags=curEntry.tags;
+        }
 
         //  Save
         const updatedEntry = await prevEntry.save();
+        await updatedEntry.populate('tags','name');
 
         return {
                 entry: updatedEntry,
@@ -422,14 +519,16 @@ const deleteEntry=async(entryData)=>{
                 notebook: notebookID,
                 _id: entryID
         });
+        const count=await Entry.countDocuments({user:userID,notebook:notebookID})
         let updatedNotebook;
         if(result){
                 updatedNotebook = await Notebook.findOneAndUpdate({
                         user:userID,
                         _id:notebookID
                 },{
-                         $inc: { totalEntries: -1 }
-                }, { returnDocument: 'after' });
+                         $set: { totalEntries: count }
+                }, {    runValidators:true,
+                        returnDocument:'after'});
         }
 
         if (!result) {
@@ -491,7 +590,7 @@ const getEntries= async (entryData)=>{
         const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
         const skip=(currentPage-1)*pageSize;
         const [entries,total,notebook]=await Promise.all([
-                Entry.find(filter).sort(sortOptions).skip(skip).limit(pageSize),
+                Entry.find(filter).populate('tags','name').sort(sortOptions).skip(skip).limit(pageSize),
                 Entry.countDocuments(filter),
                 Notebook.findOne({_id:notebookID,user:userID})
         ]);
@@ -522,8 +621,8 @@ const getEntry=async(entryData)=>{
                 _id: entryID
         },
         { $set: { lastVisitedAt: new Date() } },
-        { new: true, runValidators: true }
-        );
+        { returnDocument: 'after', runValidators: true }
+        ).populate('tags','name').populate('notebook','title');
         if(!entry)throw createError(404,'Entry does not exist');
         return{
                 entry

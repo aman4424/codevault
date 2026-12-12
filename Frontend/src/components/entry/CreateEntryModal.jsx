@@ -59,7 +59,23 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
         }
       }
       else if(formData.kind==='problem'){
+        const problemDetails={...reqObj.problemDetails};
+        if(
+          problemDetails.rating===''||
+          problemDetails.rating===null||
+          problemDetails.rating===undefined
+        ){
+          delete problemDetails.rating;
+        }
+        else{
+          problemDetails.rating=Number(problemDetails.rating);
+        }
+        if(!problemDetails.solvedAt){
+          delete problemDetails.solvedAt;
+        }
+
         reqObj={...reqObj,
+          problemDetails,
           resourceDetails:undefined
           
         }
