@@ -1,7 +1,10 @@
 import { EllipsisVertical } from "lucide-react"
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 const EntryCardOptions = ({page,setEntryToBeUpdated,setShowUpdateEntryModal,entry,setDelete,setEntryToBeDeleted}) => {
-    const [ellipsisClicked, setEllipsisClicked] = useState(false)
+    const navigate=useNavigate();
+  const [ellipsisClicked, setEllipsisClicked] = useState(false)
+
     const handleOptionsAction=(action)=>{
             if(action==='delete'){
                 setDelete(true);
@@ -12,6 +15,10 @@ const EntryCardOptions = ({page,setEntryToBeUpdated,setShowUpdateEntryModal,entr
               setShowUpdateEntryModal(true);
               console.log(entry)
               
+            }
+            if(action==='open'){
+              console.log(entry)
+              navigate(`/notebooks/${entry.notebook}/entries/${entry._id}`)
             }
     }
   return (
