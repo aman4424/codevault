@@ -92,7 +92,7 @@ const EntryPage=()=>{
         setEntryQueryParams={setEntryQueryParams}
         />
       }
-      <div className="sticky py-2 bg-card flex justify-between px-4 left-0 top-0 z-1 ">
+      <div className="sticky py-3 bg-card flex justify-between px-4 left-0 top-0 z-1 ">
         <div className="text-base flex gap-2 items-center " title={notebookName}> 
           <Notebook className="text-muted"  />
           <p className="line-clamp-1">{notebookName}</p>
