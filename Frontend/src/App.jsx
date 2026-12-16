@@ -14,8 +14,11 @@ import Settings from './pages/Settings'
 import Analytics from './pages/Analytics'
 import EntryPage from './pages/EntryPage'
 import ShowEntryDetailsPage from './pages/ShowEntryDetailsPage'
+
 const App = () => {
   return (
+    
+    
     <Routes>
       <Route path='/' element={<AppLayout />}>
         <Route index element={<PublicRoute>
@@ -72,6 +75,7 @@ const App = () => {
        
        
     </Routes>
+    
   )
 }
 

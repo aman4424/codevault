@@ -5,7 +5,8 @@ import { ThemeContextData } from '../contexts/ThemeContext'
 import ToggleButton from './ToggleButton'
 import useTheme from '../hooks/useTheme'
 import { Menu } from 'lucide-react';
-import useViewSidePanel from '../hooks/useViewSidePanel'
+import useViewSidePanel from '../hooks/useViewSidePanel';
+import GlobalSearchBar from './global search bar/GlobalSearchBar'
 const Navbar = () => {
   const {viewSidePanel,setViewSidePanel}=useViewSidePanel()
   // const [theme,setTheme]=useTheme()
@@ -22,9 +23,10 @@ const Navbar = () => {
               <img src={logo} alt="CodeVault" className="w-full h-full object-contain" />
            </div>
          </div>
-
-        <div className='flex gap-5'>
-            
+        
+        
+        <div className='flex gap-5 items-center'>
+            <GlobalSearchBar/>
             <ul>Profile</ul>
             <ToggleButton/>
             
