@@ -94,7 +94,7 @@ const ReviewItemSchema = new mongoose.Schema({
     }
 );
 
-;
+ReviewItemSchema.index({ user: 1, 'scheduling.dueAt': 1 });
 
 const ReviewItem= mongoose.model("ReviewItem",ReviewItemSchema);
 module.exports=ReviewItem;

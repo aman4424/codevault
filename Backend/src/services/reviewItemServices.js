@@ -13,6 +13,35 @@ const createError=(status,message)=>{
         return error;
 }
 
+const getReviewItems=async({userID,notebookID,entryID,order="desc",page="",limit=""})=>{
+    // filter object 
+    const filter={user:userID,'scheduling.dueAt': { $lte: new Date() },};
+    if(notebookID&&!entryID){
+        filter.notebook=notebookID;
+    }
+    if(!notebookID&&entryID)throw createError(400,'notebookID is required explicitly with entryID');
+    if(entryID)filter.entry=entryID;
+    // page and skipping
+    const currentPage = Math.max(1, Number(page) || 1);
+    const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
+    const skip=(currentPage-1)*pageSize;
+    const [reviewItems,total]=await Promise.all([
+        ReviewItem.find(filter).sort({'scheduling.dueAt':order=='asc'?1:-1}).skip(skip).limit(pageSize),
+        ReviewItem.countDocuments(filter)]
+    );
+
+    return{
+                reviewItems,
+                pagination:{
+                    total,
+                    page:currentPage,
+                    limit:pageSize,
+                    totalPages:Math.ceil(total/pageSize)
+                }
+            }
+}
+
+
 const createReviewItem=async({userID,reviewItemData})=>{
     const {prompt,ans,notebookID,entryID}=reviewItemData;
     checkField(prompt);
@@ -79,6 +108,7 @@ const deleteReviewItem =async({userID,reviewItemID})=>{
 }
 
 module.exports={
+    getReviewItems,
     createReviewItem,
     updateReviewItem,
     deleteReviewItem
