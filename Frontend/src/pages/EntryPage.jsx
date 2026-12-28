@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getEntries } from "../services/entryApi";
-import EntryCard from "../components/entry/EntryCard";
+import EntryCard from "../components/entry/showEntry/EntryCard";
 import Loading from "./Loading";
-import EntriesOptions from "../components/entry/EntriesToolbar";
-import EntriesFilter from "../components/entry/EntriesFilter";
-import EntryPagination from "../components/entry/EntryPagination";
+import EntriesOptions from "../components/entry/showEntry/EntriesToolbar";
+import EntriesFilter from "../components/entry/showEntry/EntriesFilter";
+import EntryPagination from "../components/entry/showEntry/EntryPagination";
 import { Notebook } from "lucide-react";
-import CreateEntryButton from "../components/entry/CreateEntryButton";
-import CreateEntryModal from "../components/entry/CreateEntryModal";
-import DeleteEntryModal from "../components/entry/DeleteEntryModal";
-import UpdateEntryModal from "../components/entry/UpdateEntryModal";
+import CreateEntryButton from "../components/entry/createEntry/CreateEntryButton";
+import CreateEntryModal from "../components/entry/createEntry/CreateEntryModal";
+import DeleteEntryModal from "../components/entry/deleteEntry/DeleteEntryModal";
+import UpdateEntryModal from "../components/entry/updateEntry/UpdateEntryModal";
 const EntryPage=()=>{
   const [showOverLay, setShowOverLay] = useState(false);
   const [totalPages, setTotalPages] = useState(null)

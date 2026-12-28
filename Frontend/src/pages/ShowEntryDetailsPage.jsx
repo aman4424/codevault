@@ -3,15 +3,15 @@ import { useState,useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getEntry } from "../services/entryApi";
 import Loading from "./Loading";
-import TagList from "../components/entry/TagList";
-import TagField from "../components/entry/TagField";
-import ShowResourceMetadata from "../components/entry/entry details components/ShowResourceMetadata";
-import ShowProblemMetadata from "../components/entry/entry details components/ShowProblemMetadata";
-import ProblemLearningNotes from "../components/entry/entry details components/ProblemLearningNotes";
-import MarkdownContentViewer from "../components/entry/entry details components/MarkdownContentViewer";
-import Footer from "../components/entry/entry details components/Footer";
-import UpdateEntryModal from "../components/entry/UpdateEntryModal";
-import DeleteEntryModal from "../components/entry/DeleteEntryModal";
+import TagList from "../components/entry/showEntry/TagList";
+import TagField from "../components/entry/common/TagField";
+import ShowResourceMetadata from "../components/entry/showEntry/ShowResourceMetadata";
+import ShowProblemMetadata from "../components/entry/showEntry/ShowProblemMetadata";
+import ProblemLearningNotes from "../components/entry/showEntry/ProblemLearningNotes";
+import MarkdownContentViewer from "../components/entry/showEntry/MarkdownContentViewer";
+import Footer from "../components/entry/showEntry/Footer";
+import UpdateEntryModal from "../components/entry/updateEntry/UpdateEntryModal";
+import DeleteEntryModal from "../components/entry/deleteEntry/DeleteEntryModal";
 import { updateFavorite } from "../services/entryApi";
 
 const ShowEntryDetailsPage = () => {

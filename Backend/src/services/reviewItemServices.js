@@ -13,7 +13,21 @@ const createError=(status,message)=>{
         return error;
 }
 
-const getReviewItems=async({userID,notebookID,entryID,order="desc",page="",limit=""})=>{
+const getReviewItems=async({userID,entryID})=>{
+    const entry=await Entry.findOne({
+        user:userID,
+        _id:entryID
+    });
+    if(!entry)throw createError(400,"Entry does not exist");
+    const response=await ReviewItem.find({
+        user:userID,entry:entryID
+    });
+    
+    return response;
+
+}
+
+const getDueReviewItems=async({userID,notebookID,entryID,order="desc",page="",limit=""})=>{
     // filter object 
     const filter={user:userID,'scheduling.dueAt': { $lte: new Date() },};
     if(notebookID&&!entryID){
@@ -108,6 +122,7 @@ const deleteReviewItem =async({userID,reviewItemID})=>{
 }
 
 module.exports={
+    getDueReviewItems,
     getReviewItems,
     createReviewItem,
     updateReviewItem,

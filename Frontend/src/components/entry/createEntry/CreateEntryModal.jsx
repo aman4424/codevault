@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp,X,Plus,Star } from "lucide-react";
 import { useParams } from "react-router-dom";
-import { createEntry } from "../../services/entryApi";
-import MarkdownEditor from "./MarkdownEditor";
-import ProblemFieldsForCreateEntryModal from "./ProblemFieldsForCreateEntryModal";
-import ResourceFieldForCreateEntryField from "./ResourceFieldForCreateEntryField";
-import TagField from './TagField'
+import { createEntry } from "../../../services/entryApi";
+import MarkdownEditor from "../common/MarkdownEditor";
+import ProblemFieldsForCreateEntryModal from "../common/ProblemFieldsForCreateEntryModal";
+import ResourceFieldForCreateEntryField from "../common/ResourceFieldForCreateEntryField";
+import TagField from '../common/TagField'
 import { useEffect } from "react";
 
 const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
@@ -291,6 +291,10 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
                 formData={formData}
                 setFormData={setFormData}
             />
+
+{/* Revision  */}
+            
+
 {/* tags,attachment,and favorite */}
             <section className="flex flex-col gap-4">
                 <TagField formData={formData} setFormData={setFormData}/>

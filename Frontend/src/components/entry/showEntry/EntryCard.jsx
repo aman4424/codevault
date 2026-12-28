@@ -3,7 +3,7 @@ import { EllipsisVertical } from "lucide-react"
 import { Clock } from "lucide-react"
 import { Star } from "lucide-react"
 import EntryCardOptions from "./EntryCardOptions"
-import { updateEntry,updateFavorite } from "../../services/entryApi"
+import { updateEntry,updateFavorite } from "../../../services/entryApi"
 import { useNavigate } from "react-router-dom"
 const EntryCard = ({page,setEntryToBeUpdated,setShowUpdateEntryModal,entry,setEntryToBeDeleted,setDelete,isFavorite,notebookID,kind,_id,title,description,lastVisitedAt}) => {
   const [fav, setFav] = useState(isFavorite)

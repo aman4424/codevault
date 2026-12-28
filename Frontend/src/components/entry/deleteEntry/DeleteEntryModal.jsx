@@ -1,6 +1,6 @@
 import { Trash } from "lucide-react";
 import { useState } from "react";
-import { deleteEntry } from "../../services/entryApi";
+import { deleteEntry } from "../../../services/entryApi";
 const DeleteEntryModal = ({setShow,entry,setEntryToBeDeleted,setEntryQueryParams
 }) => {
 

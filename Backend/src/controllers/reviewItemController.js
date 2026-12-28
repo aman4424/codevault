@@ -1,9 +1,9 @@
 const reviewItemServices=require('../services/reviewItemServices');
 
-const getReviewItems=async(req,res)=>{
+const getDueReviewItems=async(req,res)=>{
     try {
         const { notebookID,entryID, order, page, limit } = req.query;
-        const response=await reviewItemServices.getReviewItems({
+        const response=await reviewItemServices.getDueReviewItems({
             userID:req.user.userId,
             notebookID,entryID, order, page, limit 
             
@@ -11,6 +11,19 @@ const getReviewItems=async(req,res)=>{
         return res.status(200).json(response);
     } catch (error) {
          return res.status(error.status||500).json({message:error.message||"Internal Server Error",});
+    }
+}
+
+const getReviewItems=async(req,res)=>{
+    try{
+        const response=await reviewItemServices.getReviewItems({
+            userID:req.user.userId,
+            entryID:req.params.entryID
+        })
+        return res.status(200).json(response);
+    }
+    catch(error){
+        return res.status(error.status||500).json({message:error.message||"Internal Server Error"});
     }
 }
 
@@ -55,6 +68,7 @@ const deleteReviewItem= async (req,res)=>{
 }  
 
 module.exports={
+    getDueReviewItems,
     getReviewItems,
     createReviewItem,
     updateReviewItem,

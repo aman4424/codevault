@@ -1,7 +1,7 @@
 import { useState,useEffect } from "react"
 import { X } from "lucide-react"
 import { Search } from "lucide-react"
-import { getTags,createTag } from "../../services/tagApi"
+import { getTags,createTag } from "../../../services/tagApi"
 
 
 const TagField = ({formData,setFormData}) => {
