@@ -5,7 +5,7 @@ const reviewItemController=require('../controllers/reviewItemController');
 router.use(verifyToken);
 router.get('/',reviewItemController.getDueReviewItems);
 router.get('/:entryID',reviewItemController.getReviewItems);
-router.post('/',reviewItemController.createReviewItem);
+router.post('/',reviewItemController.createReviewItems);
 router.patch('/:reviewItemID',reviewItemController.updateReviewItem);
 router.delete('/:reviewItemID',reviewItemController.deleteReviewItem);
 

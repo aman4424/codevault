@@ -7,7 +7,7 @@ import ProblemFieldsForCreateEntryModal from "../common/ProblemFieldsForCreateEn
 import ResourceFieldForCreateEntryField from "../common/ResourceFieldForCreateEntryField";
 import TagField from '../common/TagField'
 import { useEffect } from "react";
-
+import CreateRevisionItems from "./revision field/CreateRevisionItems";
 const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
   const [kindNotVisible, setKindNotVisible] = useState(true);
   const [kindOfEntry, setKindOfEntry] = useState("note");
@@ -293,7 +293,7 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
             />
 
 {/* Revision  */}
-            
+            <CreateRevisionItems/>
 
 {/* tags,attachment,and favorite */}
             <section className="flex flex-col gap-4">

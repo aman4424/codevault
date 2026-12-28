@@ -27,11 +27,13 @@ const getReviewItems=async(req,res)=>{
     }
 }
 
-const createReviewItem= async (req,res)=>{
+const createReviewItems= async (req,res)=>{
    try {
-    const response=await reviewItemServices.createReviewItem({
-    userID:req.user.userId,
-    reviewItemData:req.body
+    const response=await reviewItemServices.createReviewItems({
+        userID:req.user.userId,
+        reviewItems:req.body.reviewItems,
+        notebookID:req.body.notebookID,
+        entryID:req.body,entryID
    })
    return res.status(200).json(response);
 
@@ -43,9 +45,9 @@ const createReviewItem= async (req,res)=>{
 const updateReviewItem= async (req,res)=>{
     try {
     const response= await reviewItemServices.updateReviewItem({
-    userID:req.user.userId,
-    reviewItemID:req.params.reviewItemID,
-    reviewItemUpdateData:req.body
+        userID:req.user.userId,
+        reviewItemID:req.params.reviewItemID,
+        reviewItemUpdateData:req.body
    })
    return res.status(200).json(response);
 
@@ -70,7 +72,7 @@ const deleteReviewItem= async (req,res)=>{
 module.exports={
     getDueReviewItems,
     getReviewItems,
-    createReviewItem,
+    createReviewItems,
     updateReviewItem,
     deleteReviewItem
 }

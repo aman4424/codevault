@@ -1,11 +1,31 @@
 const ReviewItem=require('../models/ReviewItem');
 const Entry=require('../models/Entry');
 const fsrs=require('../config/fsrs');
-const checkField=(field)=>{
-    if(typeof field!=='string'||field===null||field.length===0){
-        throw createError(400,`Invalid or empty ${field} not allowed.`);
+
+
+
+const validateReviewItems = (items) => {
+    if (!Array.isArray(items)) {
+        throw createError(400, 'reviewItems must be an array.');
     }
-}
+
+    return items.map((item, index) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) {
+            throw createError(400, `reviewItems[${index}] must be an object.`);
+        }
+
+        const { prompt, ans } = item;
+
+        if (typeof prompt !== 'string' || !prompt.trim()) {
+            throw createError(400, `reviewItems[${index}].prompt is required.`);
+        }
+        if (typeof ans !== 'string' || !ans.trim()) {
+            throw createError(400, `reviewItems[${index}].ans is required.`);
+        }
+
+        return { prompt: prompt.trim(), ans: ans.trim() };
+    });
+};
 
 const createError=(status,message)=>{
         const error=new Error(message);
@@ -56,25 +76,23 @@ const getDueReviewItems=async({userID,notebookID,entryID,order="desc",page="",li
 }
 
 
-const createReviewItem=async({userID,reviewItemData})=>{
-    const {prompt,ans,notebookID,entryID}=reviewItemData;
-    checkField(prompt);
-    checkField(ans);
-    const isEntryMemberOfNotebook=await Entry.findOne({notebook:notebookID ,_id:entryID
-    });
-   
-    if(!isEntryMemberOfNotebook) throw createError(400,"Invalid notebook or entry for the review item.");
-
-    const card = (await fsrs.schedulerPromise).newCard();
-    const response=await ReviewItem.create({
+const createReviewItems=async({userID,reviewItems,entryID,notebookID},session=null)=>{
+    const validItems=validateReviewItems(reviewItems);
+    const scheduler=await fsrs.schedulerPromise;
+    const documents=validItems.map(({prompt,ans})=>({
         user:userID,
         notebook:notebookID,
         entry:entryID,
         prompt,
         ans,
-        scheduling:card
-    });
-    return response;
+        scheduling:scheduler.newCard()
+    }))
+    if(documents.length===0){return [];}
+    const createdItems = await ReviewItem.insertMany(
+        documents,
+        session ? { session } : {}
+    );
+    return createdItems
 
 }
 const updateReviewItem=async({userID,reviewItemID,reviewItemUpdateData})=>{
@@ -124,7 +142,7 @@ const deleteReviewItem =async({userID,reviewItemID})=>{
 module.exports={
     getDueReviewItems,
     getReviewItems,
-    createReviewItem,
+    createReviewItems,
     updateReviewItem,
     deleteReviewItem
 }

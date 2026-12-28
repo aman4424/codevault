@@ -7,7 +7,7 @@ import EntriesOptions from "../components/entry/showEntry/EntriesToolbar";
 import EntriesFilter from "../components/entry/showEntry/EntriesFilter";
 import EntryPagination from "../components/entry/showEntry/EntryPagination";
 import { Notebook } from "lucide-react";
-import CreateEntryButton from "../components/entry/createEntry/CreateEntryButton";
+import CreateButton from "../components/entry/common/CreateButton";
 import CreateEntryModal from "../components/entry/createEntry/CreateEntryModal";
 import DeleteEntryModal from "../components/entry/deleteEntry/DeleteEntryModal";
 import UpdateEntryModal from "../components/entry/updateEntry/UpdateEntryModal";
@@ -101,7 +101,7 @@ const EntryPage=()=>{
         <div className="flex gap-2">
           <EntriesFilter setEntryQueryParams={setEntryQueryParams}/>
           <EntriesOptions setEntryQueryParams={setEntryQueryParams}/>
-           <CreateEntryButton setShow={setShowCreateEntryModal}/>
+           <CreateButton setShow={setShowCreateEntryModal} buttonText="new Entry"/>
         </div>
       </div>
        

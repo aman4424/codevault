@@ -5,6 +5,7 @@ const notebookController =require("../controllers/notebookController")
 const entryRoutes=require("./entryRoutes");
 router.use(verifyToken);
 router.use('/:notebookID/entries',entryRoutes);
+
 router.get('/',notebookController.getNotebooks);
 // router.get('/:notebookID',notebookController.getNotebook);
 router.post('/',notebookController.createNotebook);

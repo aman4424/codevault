@@ -2,6 +2,7 @@ const mongoose=require('mongoose');
 const Entry=require('../models/Entry');
 const Notebook=require('../models/Notebook');
 const Tag=require('../models/Tag');
+const reviewItemServices=require('./reviewItemServices')
 const createError=(status,message)=>{
         const error=new Error(message);
         error.status=status;
@@ -43,7 +44,7 @@ const normalizeProblemDetails=(problemDetails)=>{
         return { normalized, clearedFields };
 };
 
-const normalizeAndValidateTags=async(tags,userID)=>{
+const normalizeAndValidateTags=async(tags,userID,session=null)=>{
         if(!Array.isArray(tags)){
                 throw createError(400,'Tags must be an array.');
         }
@@ -72,10 +73,12 @@ const normalizeAndValidateTags=async(tags,userID)=>{
                 return uniqueTagIDs;
         }
 
-        const ownedTags=await Tag.find({
+        const ownedTagsQuery=Tag.find({
                 _id:{$in:uniqueTagIDs},
                 user:userID
         }).select('_id').lean();
+        if(session)ownedTagsQuery.session(session);
+        const ownedTags=await ownedTagsQuery;
 
         if(ownedTags.length!==uniqueTagIDs.length){
                 throw createError(400,'One or more tags are invalid or unavailable.');
@@ -277,69 +280,100 @@ const verifyProblemFields=(problemDetails)=>{
 }
 
 const createEntry=async(entryData)=>{
-        if (!entryData || typeof entryData !== 'object' || Array.isArray(entryData)) {
-                throw  createError(400, 'Invalid request data.');
+        const session = await mongoose.startSession();
+        try {
+                const result=await session.withTransaction(async()=>{
+                        if (!entryData || typeof entryData !== 'object' || Array.isArray(entryData)) {
+                                throw  createError(400, 'Invalid request data.');
+                        }
+
+                        const {userID,notebookID,data}=entryData;
+                        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                        throw createError(400, 'Invalid entry data.');
+                        }
+                        verifyEntryFields(data);
+                        const {
+                                title,
+                                description,
+                                content,
+                                contentFormat='markdown',
+                                kind,
+                                isFavorite=false,
+                                problemDetails,
+                                resourceDetails,
+                                tags=[],
+                                lastVisitedAt=null ,
+                                reviewItemData=[]
+                        } = data;
+                        const notebookQuery=Notebook.findOne({
+                                user:userID,_id:notebookID
+                        });
+                        if(session)notebookQuery.session(session);
+                        const notebook=await notebookQuery;
+                        if(!notebook) {
+                                throw createError(404,'Notebook does not exist.');
+                        }
+
+                        const normalizedTags=await normalizeAndValidateTags(tags,userID,session);
+                        const normalizedDescription = (description ?? "").trim();
+                        const normalizedContent = (content ?? "").trim();
+                        const [response] = await Entry.create([{
+                                user:userID,
+                                notebook:notebookID,
+                                title:title.trim(),
+                                description:normalizedDescription,
+                                content:normalizedContent,
+                                contentFormat:contentFormat,
+                                kind:kind,
+                                tags:normalizedTags,
+                                lastVisitedAt:null,
+                                isFavorite:isFavorite,
+                                problemDetails:kind==='problem'?problemDetails:undefined,
+                                resourceDetails: kind === 'resource' ? resourceDetails : undefined
+                        }],session?{session}:{});
+                        await response.populate({
+                                path:'tags',
+                                select:'name',
+                                options:session?{session}:{}
+                        });
+                        const count =await Entry.countDocuments(
+                                {notebook:notebookID,user:userID},
+                                session?{session}:{}
+                        )
+                        const updatedNotebook = await Notebook.findOneAndUpdate({
+                                user:userID,
+                                _id:notebookID
+                        },
+                        {
+                                $set: { totalEntries: count }
+                        },
+                        { returnDocument:'after',...(session?{session}:{}),runValidators:true }
+                        )
+                        if (!updatedNotebook) {
+                                throw createError(404, 'Notebook does not exist.');
+                        }
+
+
+                        //review items logic
+
+                        const reviewItemResponse=await reviewItemServices.createReviewItems({
+                                userID,
+                                reviewItems:reviewItemData,
+                                entryID:response._id,
+                                notebookID
+                        },session)
+                return {
+                        message:"Entry created successfully.",
+                        entry:response,
+                        reviewItems:reviewItemResponse
+                }
+        })
+        return result;
         }
-        const {userID,notebookID,data}=entryData;
-        if (!data || typeof data !== 'object' || Array.isArray(data)) {
-            throw createError(400, 'Invalid entry data.');
-        }
-        verifyEntryFields(data);
-        const {
-                title,
-                description,
-                content,
-                contentFormat='markdown',
-                kind,
-                isFavorite=false,
-                problemDetails,
-                resourceDetails,
-                tags=[],
-                lastVisitedAt=null 
-        } = data;
-        const notebook =await Notebook.findOne({
-                user:userID,_id:notebookID
-        });
-        if(!notebook) {
-                throw createError(404,'Notebook does not exist.');
+        finally{
+             await session.endSession();
         }
 
-        const normalizedTags=await normalizeAndValidateTags(tags,userID);
-        const normalizedDescription = (description ?? "").trim();
-        const normalizedContent = (content ?? "").trim();
-        const response = await Entry.create({
-                user:userID,
-                notebook:notebookID,
-                title:title.trim(),
-                description:normalizedDescription,
-                content:normalizedContent,
-                contentFormat:contentFormat,
-                kind:kind,
-                tags:normalizedTags,
-                lastVisitedAt:null,
-                isFavorite:isFavorite,
-                problemDetails:kind==='problem'?problemDetails:undefined,
-                resourceDetails: kind === 'resource' ? resourceDetails : undefined
-        });
-        await response.populate('tags','name');
-        const count =await Entry.countDocuments({notebook:notebookID,user:userID})
-        const updatedNotebook = await Notebook.findOneAndUpdate({
-                user:userID,
-                _id:notebookID
-        },
-        {
-                $set: { totalEntries: count }
-        },
-        { returnDocument:'after',runValidators:true }
-        )
-        if (!updatedNotebook) {
-                throw createError(404, 'Notebook does not exist.');
-        }
-        return {
-                entry:response,
-                notebook:updatedNotebook,
-                message:"entry created successfully"
-        }
 
 }
 
