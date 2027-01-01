@@ -2,14 +2,24 @@ import { Plus } from "lucide-react"
 
 const CreateButton = ({setShow, buttonText}) => {
   return (
-    <button className="bg-primary rounded-full max-sm:size-6 sm:p-1 sm:pr-2 h-6 flex items-center justify-center hover:cursor-pointer hover:shadow hover:shadow-primary"
+    <button
+      type="button"
+      className="
+        inline-flex h-9 items-center justify-center gap-1.5 rounded-lg
+        bg-primary px-3 text-sm font-semibold text-white
+        transition-colors hover:bg-primary-hover
+        focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20
+        max-sm:size-9 max-sm:p-0
+      "
       title={buttonText}
       onClick={(e)=>{
         e.preventDefault();
-        setShow(true)}}
+        e.stopPropagation();
+        setShow(true);
+      }}
     >
-      <Plus className="" size={18}/>
-      <p className="max-sm:hidden">{buttonText}</p>
+      <Plus size={18} className="shrink-0"/>
+      <span className="max-sm:hidden">{buttonText}</span>
     </button>
   )
 }

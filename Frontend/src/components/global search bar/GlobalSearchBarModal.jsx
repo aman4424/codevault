@@ -9,7 +9,7 @@ const mapper={
    "Entries":"entryPage",
    "Tags":"tagPage"
 }  
-const tabs=['Notebooks','Entries','Tags','Revision Items']
+const tabs=['Notebooks','Entries','Tags','Review Items']
 const [activeTab, setActiveTab] = useState('Notebooks');
 const [searchValue , setSearchValue ] = useState({
   search:"",notebookPage:"1",entryPage:"1",tagPage:"1"
@@ -115,7 +115,7 @@ useEffect(() => {
             <input type="text"
             value={searchValue.search} 
             onChange={(e)=>setSearchValue((prev)=>({...prev,search:e.target.value}))}
-            placeholder="Search notebooks,entries,tags or revision items"
+            placeholder="Search notebooks, entries, tags or review items"
             className=" px-2 h-8 outline-0 w-full"/>
             <button onClick={(e)=>{e.stopPropagation();setShow(false)}} className="hover:cursor-pointer">
                 <X className="text-muted" />

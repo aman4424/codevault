@@ -36,8 +36,8 @@ const GlobalSearchBar = () => {
         ref={searchRef}
         type="text"
         className="w-70 min-w-0 shrink truncate outline-0"
-        placeholder="Search notebooks,entries,revision items and tags"
-        title="Search notebooks,entries,revision items and tags"
+        placeholder="Search notebooks, entries, review items and tags"
+        title="Search notebooks, entries, review items and tags"
       />
       <Search className="shrink-0 text-text text-sm" />
       {showModal && <GlobalSearchBarModal setShow={setShowModal} />}

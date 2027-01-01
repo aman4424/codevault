@@ -1,5 +1,3 @@
-// import { SquareArrowOutUpRight } from 'lucide-react';
-
 const ShowResourceMetadata = ({entry}) => {
     console.log(entry.resourceDetails)
     const renderField=(key ,value)=>{

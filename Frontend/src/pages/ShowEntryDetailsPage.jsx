@@ -10,6 +10,7 @@ import ShowProblemMetadata from "../components/entry/showEntry/ShowProblemMetada
 import ProblemLearningNotes from "../components/entry/showEntry/ProblemLearningNotes";
 import MarkdownContentViewer from "../components/entry/showEntry/MarkdownContentViewer";
 import Footer from "../components/entry/showEntry/Footer";
+import ReviewItemsSection from "../components/entry/showEntry/ReviewItemsSection";
 import UpdateEntryModal from "../components/entry/updateEntry/UpdateEntryModal";
 import DeleteEntryModal from "../components/entry/deleteEntry/DeleteEntryModal";
 import { updateFavorite } from "../services/entryApi";
@@ -69,9 +70,8 @@ const ShowEntryDetailsPage = () => {
      const renderTagChips=(tagValue)=>{
 
       return (
-          <div className="rounded-full px-3 bg-gray-600/50 relative h-6 flex items-center  max-w-20 " key={tagValue._id}>
-                  
-                      <p className="  text-sm line-clamp-1">{tagValue.name}</p>
+          <div className="rounded-full px-3 bg-gray-600/50 relative h-6 flex items-center max-w-20" key={tagValue._id}>
+            <p className="text-sm line-clamp-1">{tagValue.name}</p>
           </div>
       )
     }
@@ -135,7 +135,6 @@ const ShowEntryDetailsPage = () => {
           <div className="h-auto w-full rounded-2xl">
             {/* header ,entry update ,delete and favorite */}
             <header className="rounded-t-2xl bg-card">
-              
               <div className="flex min-w-0 items-center gap-3 border-b border-border p-3">
                 <div className="flex min-w-0 flex-1 items-center gap-2">
                   <button type="button" 
@@ -203,7 +202,7 @@ const ShowEntryDetailsPage = () => {
                 <h2 className="line-clamp-1 text-sm text-muted">
                   {entry.description}
                 </h2>
-                <div className="flex gap-2 flex-wrap ">
+                <div className="flex gap-2 flex-wrap">
                     {entry.tags.slice(0,3).map(renderTagChips)}
 
                   {entry.tags.length-3>0&&  <button onClick={
@@ -211,11 +210,11 @@ const ShowEntryDetailsPage = () => {
                       e.stopPropagation;
                       setShowTags(true)
                     }
-                  } > 
-                    <div title='show all tags' className="rounded-full hover:bg-primary/40 hover:cursor-pointer px-3 bg-primary/20 relative h-6 flex items-center  max-w-20 " >     
-                      <p className=" font-semibold text-sm line-clamp-1 flex items-center  "><Plus size={14}/>{entry.tags.length-3}</p>
+                  } >
+                    <div title='show all tags' className="rounded-full hover:bg-primary/40 hover:cursor-pointer px-3 bg-primary/20 relative h-6 flex items-center max-w-20">
+                      <p className="font-semibold text-sm line-clamp-1 flex items-center"><Plus size={14}/>{entry.tags.length-3}</p>
                     </div>
-                    </button>}
+                  </button>}
                 </div>
 
                  {/* Problem MetaData conditional rendering  */}
@@ -238,6 +237,9 @@ const ShowEntryDetailsPage = () => {
               }
               <MarkdownContentViewer entry={entry}/>
             </section>
+
+            <ReviewItemsSection />
+            
             {/* Footer */}
               <Footer entry={entry}/>
           </div>

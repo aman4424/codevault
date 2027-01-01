@@ -7,7 +7,7 @@ import ProblemFieldsForCreateEntryModal from "../common/ProblemFieldsForCreateEn
 import ResourceFieldForCreateEntryField from "../common/ResourceFieldForCreateEntryField";
 import TagField from '../common/TagField'
 import { useEffect } from "react";
-import CreateRevisionItems from "./revision field/CreateRevisionItems";
+import CreateReviewItems from "./review items/CreateReviewItems";
 const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
   const [kindNotVisible, setKindNotVisible] = useState(true);
   const [kindOfEntry, setKindOfEntry] = useState("note");
@@ -30,6 +30,7 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
       keyInsight: "",
       pattern: "",
       revisionNote: "",
+    
     },
     resourceDetails:{
         url:"",
@@ -37,6 +38,7 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
         resourceType:""
     },
     tags:[],
+    reviewItemData:[],
     isFavorite:false
 
   });
@@ -111,6 +113,7 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
   };
   useEffect(() => {
     setFormData(()=>({...formData,kind:kindOfEntry}))
+    console.log(formData.reviewItemData)
   }, [kindOfEntry])
   
   
@@ -292,8 +295,8 @@ const CreateEntryModal = ({ setShow, setEntryQueryParams }) => {
                 setFormData={setFormData}
             />
 
-{/* Revision  */}
-            <CreateRevisionItems/>
+{/* Review items */}
+            <CreateReviewItems setFormData={setFormData} />
 
 {/* tags,attachment,and favorite */}
             <section className="flex flex-col gap-4">
